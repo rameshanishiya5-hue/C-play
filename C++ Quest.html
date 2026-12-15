@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C++ Quest</title>
+<meta name="claude:search" content="C++ Quest is a multiplayer learning game where students create an account, clear seven worlds of C++ quizzes (output, syntax, pointers, classes), earn XP and climb a shared leaderboard. Bright, colorful, game-like design with rainbow gradients and confetti, on a starry night-sky background with a glowing moon. A Learn tab gives a short lesson with a code example, a Run button and a live interactive demo for each world. Each quiz question runs on a 20-second countdown timer with speed-bonus XP. Each world ends with a type-the-whole-program typing challenge. Similar to Duolingo for programming.">
+<style>
+:root{--bg:#f4f6f1;--panel:#fff;--text:#16201a;--muted:#5d6b62;--accent:#0f8a4b;--accent-t:#fff;--bad:#c62f3a;--border:#cfd8d0;--code:#eef2ec;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d130f;--panel:#151e18;--text:#e3f1e6;--muted:#8da596;--accent:#3ddc84;--accent-t:#06210f;--bad:#ff6b73;--border:#2a3a30;--code:#0a100c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d130f;--panel:#151e18;--text:#e3f1e6;--muted:#8da596;--accent:#3ddc84;--accent-t:#06210f;--bad:#ff6b73;--border:#2a3a30;--code:#0a100c;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.mono,pre,h1,h2,.badge{font-family:ui-monospace,Menlo,Consolas,monospace}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:8px 0}h1 span{color:var(--accent)}h2{font-size:18px;margin:20px 0 8px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0}
+input{width:100%;padding:11px 12px;margin:6px 0;border:1px solid var(--border);border-radius:8px;background:var(--code);color:var(--text);font:inherit}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:10px 14px}
+button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.muted{color:var(--muted);font-size:14px}.err{color:var(--bad);min-height:22px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:var(--code);border:1px solid var(--border);border-radius:99px;padding:3px 10px;font-size:13px}
+.worlds{display:grid;gap:10px}
+.world{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:14px}
+.world .n{font-size:24px;width:40px;text-align:center}
+.world.locked{opacity:.45}.world.done{border-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:10px 0;font-size:14px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.opt.ok{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.opt.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.bar{height:8px;background:var(--code);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}
+tr.me td{color:var(--accent);font-weight:700}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.hidden{display:none!important}
+body{background:radial-gradient(1100px 600px at 5% -10%,#ff4d8d40,transparent 60%),radial-gradient(900px 500px at 100% 0,#33c4ff40,transparent 60%),radial-gradient(900px 600px at 50% 115%,#ffd54a40,transparent 60%),var(--bg);background-attachment:fixed}
+h1{font-size:36px;background:linear-gradient(90deg,#ff4d8d,#ff9f1c,#2ec4b6,#4d7cff,#b05cff);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+h1 span{color:transparent}
+h1{display:block;width:fit-content;margin:12px auto;text-align:center}
+.card{border-width:2px;border-radius:16px;box-shadow:0 6px 0 rgba(77,124,255,.18)}
+#auth{border-color:#b05cff}
+button{transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button.primary{background:linear-gradient(135deg,#ff4d8d,#ff9f1c);color:#fff;border:0;box-shadow:0 4px 0 #b3366a}
+#reg{background:linear-gradient(135deg,#2ec4b6,#4d7cff);color:#fff;border:0;font-weight:700;box-shadow:0 4px 0 #2b4fb3}
+.tabs button{font-weight:700;border-width:2px}
+.tabs button.on{background:linear-gradient(135deg,#4d7cff,#b05cff);color:#fff;border-color:transparent}
+.badge{font-weight:700}
+#xp{background:#ffd54a;color:#3a2a00;border-color:#ffb300}
+#rank{background:#b05cff;color:#fff;border-color:#8a3fe0}
+.bar{height:14px;border:2px solid var(--border)}
+.bar i{background:linear-gradient(90deg,#ff4d8d,#ff9f1c,#2ec4b6,#4d7cff,#b05cff);transition:width .5s}
+.world{border-left:10px solid var(--c,#4d7cff);background:linear-gradient(90deg,color-mix(in srgb,var(--c,#4d7cff) 22%,var(--panel)),var(--panel));box-shadow:0 6px 0 color-mix(in srgb,var(--c,#4d7cff) 40%,transparent)}
+.world:hover:not(:disabled){transform:translateY(-3px) scale(1.01)}
+.world .n{font-size:26px;width:50px;height:50px;display:flex;align-items:center;justify-content:center;background:var(--c,#4d7cff);border-radius:14px}
+.world.done{border-color:var(--c,#4d7cff)}
+.opt{border-width:2px;padding:12px 14px}
+.opt:hover:not(:disabled){border-color:#4d7cff;background:color-mix(in srgb,#4d7cff 14%,var(--panel));transform:translateX(5px)}
+.opt.ok{background:linear-gradient(135deg,#2ec4b6,#3ddc84);color:#06210f;border-color:transparent}
+.opt.no{background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+pre{border-left:6px solid #ff9f1c}
+th{color:#b05cff}
+tr.me td{background:color-mix(in srgb,#ffd54a 25%,transparent)}
+.cf{position:fixed;top:-30px;font-size:24px;animation:fall 2.6s linear forwards;pointer-events:none;z-index:50}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+html:root:root{--bg:#060a22;--panel:#111a45;--text:#eaf0ff;--muted:#a3b2e6;--border:#33408a;--code:#0a1130;--accent:#ffd54a;--accent-t:#2a1f00;--bad:#ff7a85;color-scheme:dark}
+body{background:radial-gradient(800px 400px at 85% 8%,#4d3fa855,transparent 70%),radial-gradient(900px 500px at 10% 100%,#b05cff33,transparent 70%),linear-gradient(180deg,#03051a 0%,#0a1236 50%,#1a1850 80%,#352a6c 100%);background-attachment:fixed}
+main{position:relative;z-index:1}
+.chip{border-width:2px;border-radius:99px;font-size:14px;padding:6px 12px}
+.demo{margin:16px 0;padding:12px;border:2px dashed #b05cff;border-radius:12px}
+.demo>p{margin:6px 0 10px}
+.vec{display:flex;gap:6px;flex-wrap:wrap;min-height:60px;margin:8px 0}
+.cell{border:2px solid #4d7cff;border-radius:8px;padding:4px 12px;text-align:center;background:var(--code);animation:pop .25s}
+.cell small{display:block;color:var(--muted)}
+.timer{height:14px;background:var(--code);border:2px solid var(--border);border-radius:9px;overflow:hidden;margin:12px 0 2px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2ec4b6,#ffd54a)}
+.timer.low i{background:#ff4d4d;animation:blink .4s infinite alternate}
+@keyframes blink{to{opacity:.45}}
+.guide span{display:block;white-space:pre;padding:0 4px;border-radius:4px}
+.guide .todo{color:var(--muted)}
+.guide .cur{background:color-mix(in srgb,#ffd54a 28%,transparent)}
+.guide .ok{color:#3ddc84;background:color-mix(in srgb,#3ddc84 12%,transparent)}
+.guide .bad{color:#ff7a85;background:color-mix(in srgb,#ff4d4d 18%,transparent)}
+.blur{filter:blur(7px);user-select:none}
+textarea{width:100%;padding:12px;border:2px solid var(--border);border-radius:8px;background:var(--code);color:var(--text);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:2;resize:vertical}
+textarea:focus{outline:none;border-color:#4d7cff}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.chip.on{background:var(--c);color:#fff;border-color:var(--c);font-weight:700}
+pre.out{background:#000;color:#3ddc84;border-left-color:#3ddc84;white-space:pre-wrap}
+.tip{border-left:4px solid #ffd54a;padding:8px 12px;background:color-mix(in srgb,#ffd54a 14%,transparent);border-radius:6px;font-size:15px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(2px 2px at 160px 70px,#ffe9a8,transparent),radial-gradient(1px 1px at 230px 190px,#cfe3ff,transparent),radial-gradient(1.5px 1.5px at 300px 40px,#fff,transparent),radial-gradient(1px 1px at 60px 210px,#ffd6f5,transparent),radial-gradient(1px 1px at 130px 20px,#fff,transparent);background-size:340px 240px;animation:tw 5s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;top:calc(22px + env(safe-area-inset-top,0px));right:22px;width:64px;height:64px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle at 35% 35%,#fffbe6,#f5e6a8 60%,#d6c27a);box-shadow:0 0 40px 12px #fff3b055,0 0 120px 40px #fff3b022}
+@keyframes tw{from{opacity:.55}to{opacity:1}}
+.card{background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(6px)}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 class="mono">C++ <span>Quest</span></h1>
+
+<section id="auth" class="card">
+  <div style="font-size:30px;letter-spacing:8px">🚀💻🎯🏆</div>
+  <p class="muted">Create an account to save your XP and compete with other students. Clear seven worlds from Hello World to Classes.</p>
+  <input id="u" placeholder="Username (3–16 letters, numbers, _)" autocomplete="username" autocapitalize="none">
+  <input id="p" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+  <div class="err" id="msg"></div>
+  <div class="row"><button class="primary grow" id="login">Log in</button><button class="grow" id="reg">Create account</button></div>
+  <p class="muted" id="conn">Connecting…</p>
+  <p class="muted">Classroom project: please don’t reuse a password from anywhere important.</p>
+</section>
+
+<section id="app" class="hidden">
+  <div class="top">
+    <div><b id="who" class="mono"></b> <span class="badge" id="rank"></span></div>
+    <div class="row"><span class="badge" id="xp"></span><button id="out">Log out</button></div>
+  </div>
+  <div class="tabs"><button id="t1" class="on">Worlds</button><button id="t3">📖 Learn</button><button id="t2">Leaderboard</button></div>
+  <div id="v1"><div class="bar"><i id="prog"></i></div><h2>Choose a world</h2><div class="worlds" id="worlds"></div></div>
+  <div id="v2" class="hidden card"><h2 style="margin-top:0">Top players</h2><table><thead><tr><th>#</th><th>Player</th><th>XP</th><th>Worlds</th></tr></thead><tbody id="lb"></tbody></table></div>
+  <div id="v3" class="hidden"></div>
+  <div id="play" class="hidden card"></div>
+</section>
+</main>
+
+<script>
+const W=[
+{n:"Hello, World",e:"👋",q:[
+{q:"Which line prints text in C++?",o:['cout << "Hi";','print("Hi");','echo "Hi";','System.out.println("Hi");'],w:"cout (from <iostream>) sends text to the console with <<."},
+{q:"What does this print?",c:'#include <iostream>\nint main() {\n  std::cout << "A" << "B";\n}',o:["AB","A B","\"A\"\"B\"","Compile error"],w:"<< chains outputs, and no spaces are added automatically."},
+{q:"What does return 0; at the end of main mean?",o:["The program finished successfully","The program crashed","It prints 0","The program restarts"],w:"Returning 0 from main signals success to the operating system."}]},
+{n:"Variables",e:"📦",q:[
+{q:"Which line declares an integer holding 5?",o:["int x = 5;","integer x = 5;","x := 5;","var x = 5;"],w:"C++ uses the type name int, then the variable name."},
+{q:"What is the value of a?",c:"int a = 7 / 2;",o:["3","3.5","4","2"],w:"Both operands are ints, so integer division drops the decimal part."},
+{q:"Which type stores true or false?",o:["bool","bit","flag","boolean"],w:"bool is the built-in true/false type in C++."}]},
+{n:"Loops",e:"🔁",q:[
+{q:"What does this print?",c:"for (int i = 0; i < 3; i++)\n  cout << i;",o:["012","123","0123","3"],w:"i starts at 0 and the loop stops before i reaches 3."},
+{q:"How many times does this loop body run?",c:"while (false) {\n  // body\n}",o:["0","1","Forever","Compile error"],w:"The condition is checked first, so a false condition never enters the body."},
+{q:"Which keyword jumps to the next loop iteration?",o:["continue","skip","next","pass"],w:"continue skips the rest of the body. break leaves the loop entirely."}]},
+{n:"Functions",e:"⚙️",q:[
+{q:"What does add(2, 3) return?",c:"int add(int a, int b) {\n  return a + b;\n}",o:["5","23","6","Error"],w:"The parameters are ints, so + adds them numerically."},
+{q:"What does a void return type mean?",o:["The function returns nothing","It returns 0","It returns text","It takes no parameters"],w:"void functions perform actions without giving a value back."},
+{q:"Which parameter lets a function change the caller’s variable?",o:["int& x","int x","const int x","static int x"],w:"A reference (&) refers to the original variable instead of a copy."}]},
+{n:"Arrays & Vectors",e:"🧮",q:[
+{q:"What is a[1]?",c:"int a[3] = {10, 20, 30};",o:["20","10","30","0"],w:"Indexes start at 0, so a[1] is the second element."},
+{q:"How do you add 4 to the end of std::vector<int> v?",o:["v.push_back(4);","v.add(4);","v.append(4);","v.insert(4);"],w:"push_back appends to the end of a vector."},
+{q:"What is the index of the first element in a C++ array?",o:["0","1","-1","It depends"],w:"C++ arrays are always zero-indexed."}]},
+{n:"Pointers",e:"🎯",q:[
+{q:"What is *p?",c:"int x = 5;\nint* p = &x;",o:["5","The address of x","p","0"],w:"* dereferences a pointer to get the value it points at."},
+{q:"What does &x give you?",o:["The address of x","The value of x","The size of x","A copy of x"],w:"The & operator yields the memory address of a variable."},
+{q:"How do you free memory from int* p = new int;?",o:["delete p;","free(p);","remove p;","drop p;"],w:"Memory from new is released with delete. free pairs with malloc from C."}]},
+{n:"Classes",e:"🏗️",q:[
+{q:"Which keyword defines a class?",o:["class","object","def","type"],w:"class Name { ... }; is the standard form."},
+{q:"What is the default access of members in a class?",o:["private","public","protected","global"],w:"In a class members are private unless you say otherwise. In a struct they are public."},
+{q:"What describes a constructor?",o:["Same name as the class, no return type","Named init","Returns an int","Always private"],w:"A constructor shares the class name and has no return type, not even void."}]}
+];
+const RANKS=[[0,"Newbie"],[30,"Coder"],[80,"Hacker"],[150,"Compiler"],[230,"Pointer Pro"]];
+const TIME=20;
+const COL=["#ff4d8d","#ff9f1c","#2ec4b6","#4d7cff","#b05cff","#ef476f","#06b6d4"];
+function confetti(){for(let i=0;i<36;i++){const s=document.createElement("span");s.className="cf";s.textContent=["🎉","✨","⭐","💥","🎈"][i%5];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.8+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
+const $=id=>document.getElementById(id);
+let db=null,me=null,prof=null,unsub=null,S=null;
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function hash(pw,saltHex){
+  const salt=Uint8Array.from(saltHex.match(/../g).map(h=>parseInt(h,16)));
+  const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:100000,hash:"SHA-256"},k,256));
+}
+const msg=t=>{$("msg").textContent=t};
+function setDb(d){
+  db=d;
+  $("conn").textContent=d?"Connected. Ready to play.":"Open this page while signed in to Claude to use accounts.";
+}
+(async()=>{
+  try{const t=setTimeout(()=>{if(!db)$("conn").textContent="Still connecting…"},8000);setDb(await claude.use("db"));clearTimeout(t);}
+  catch(e){setDb(null)}
+})();
+
+async function auth(mode){
+  const u=$("u").value.trim().toLowerCase(),p=$("p").value;msg("");
+  if(!/^[a-z0-9_]{3,16}$/.test(u))return msg("Username: 3–16 letters, numbers or _");
+  if(p.length<6)return msg("Password needs 6 or more characters");
+  if(!db)return msg("Not connected yet. Try again in a moment.");
+  try{
+    const ref=db.doc("accounts/"+u),s=await ref.get();
+    if(mode==="reg"){
+      if(s.exists)return msg("That username is taken");
+      const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+      await ref.set({salt,hash:await hash(p,salt),created:Date.now()});
+    }else{
+      if(!s.exists)return msg("No account with that username");
+      const d=s.data();
+      if(await hash(p,d.salt)!==d.hash)return msg("Wrong password");
+    }
+    me=u;await enter();
+  }catch(e){msg("Something went wrong: "+(e.message||e.code||e))}
+}
+async function enter(){
+  const ps=await db.doc("players/"+me).get();
+  prof=ps.exists?{...ps.data()}:{name:me,xp:0,cleared:[]};
+  if(!ps.exists)await db.doc("players/"+me).set(prof);
+  $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+  $("p").value="";$("who").textContent=me;
+  head();map();
+  if(unsub)unsub();
+  unsub=db.collection("players").onSnapshot(snap=>{
+    const rows=snap.docs.map(d=>d.data()).filter(r=>r&&r.name);
+    rows.sort((a,b)=>(b.xp||0)-(a.xp||0));board(rows.slice(0,15));
+  });
+}
+function head(){
+  const x=prof.xp||0;let r=RANKS[0][1];RANKS.forEach(a=>{if(x>=a[0])r=a[1]});
+  $("xp").textContent=x+" XP";$("rank").textContent=r;
+  $("prog").style.width=(prof.cleared.length/W.length*100)+"%";
+}
+function map(){
+  const box=$("worlds");box.textContent="";
+  W.forEach((w,i)=>{
+    const done=prof.cleared.includes(i),open=i===0||prof.cleared.includes(i-1);
+    const b=document.createElement("button");
+    b.className="card world"+(done?" done":"")+(open?"":" locked");b.disabled=!open;b.style.setProperty("--c",COL[i]);
+    const n=document.createElement("span");n.className="n";n.textContent=open?w.e:"🔒";
+    const t=document.createElement("div");
+    const h=document.createElement("b");h.className="mono";h.textContent=(i+1)+". "+w.n;
+    const s=document.createElement("div");s.className="muted";s.textContent=done?"Cleared ✓ (replay for practice)":open?"3 questions · 3 hearts · typing challenge":"Clear the previous world to unlock";
+    t.append(h,s);b.append(n,t);b.onclick=()=>start(i);box.append(b);
+  });
+}
+function board(rows){
+  const tb=$("lb");tb.textContent="";
+  rows.forEach((r,i)=>{
+    const tr=document.createElement("tr");if(r.name===me)tr.className="me";
+    [["🥇","🥈","🥉"][i]||i+1,r.name,r.xp||0,(r.cleared||[]).length+"/"+W.length].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});
+    tb.append(tr);
+  });
+}
+function show(v){if(S&&v!=="play")clearInterval(S.t);
+  ["v1","v2","v3","play"].forEach(id=>$(id).classList.toggle("hidden",id!==v));
+  $("t1").classList.toggle("on",v==="v1"||v==="play");$("t2").classList.toggle("on",v==="v2");$("t3").classList.toggle("on",v==="v3");
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(i){if(S)clearInterval(S.t);S={w:i,i:0,hearts:3,got:0,bonus:0,t:null};show("play");ask()}
+function ask(){
+  const w=W[S.w],q=w.q[S.i],p=$("play");p.textContent="";
+  const top=document.createElement("div");top.className="top";
+  const a=document.createElement("b");a.className="mono";a.textContent=w.e+" "+w.n+" · "+(S.i+1)+"/3";a.style.color=COL[S.w];
+  const h=document.createElement("span");h.textContent="❤️".repeat(S.hearts)+"🖤".repeat(3-S.hearts);
+  top.append(a,h);p.append(top);
+  clearInterval(S.t);const tm=document.createElement("div");tm.className="timer";const tb=document.createElement("i");tm.append(tb);
+  const tl=document.createElement("b");tl.className="mono";tl.style.cssText="display:block;text-align:right;font-size:13px";tl.textContent="⏱ "+TIME+"s";p.append(tm,tl);
+  const qq=document.createElement("p");qq.textContent=q.q;p.append(qq);
+  if(q.c){const pre=document.createElement("pre");pre.textContent=q.c;p.append(pre)}
+  const fb=document.createElement("p");fb.className="muted";
+  shuffle(q.o.map((t,k)=>({t,ok:k===0}))).forEach(o=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=o.t;
+    b.onclick=()=>{
+      if(o.ok){
+        b.classList.add("ok");p.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+        clearInterval(S.t);const sp=Math.floor(S.left/5);S.bonus+=sp;fb.textContent="✅ "+q.w+(sp?" ⚡ Speed bonus +"+sp+" XP":"");S.got++;
+        const nx=document.createElement("button");nx.className="primary";
+        nx.textContent=S.i<2?"Next question →":"Final challenge: type the program ⌨️";nx.onclick=()=>{S.i<2?(S.i++,ask()):typing()};
+        p.append(fb,nx);
+      }else{
+        b.classList.add("no");b.disabled=true;S.hearts--;
+        h.textContent="❤️".repeat(S.hearts)+"🖤".repeat(3-S.hearts);
+        if(S.hearts<=0)fail();else fb.textContent="❌ Not quite. Try another answer.";
+      }
+    };
+    p.append(b);
+  });
+  p.append(fb);
+  const t0=Date.now();S.left=TIME;
+  S.t=setInterval(()=>{
+    S.left=TIME-(Date.now()-t0)/1000;
+    tb.style.width=Math.max(0,S.left/TIME*100)+"%";tl.textContent="⏱ "+Math.max(0,Math.ceil(S.left))+"s";
+    tm.classList.toggle("low",S.left<=5);
+    if(S.left<=0){
+      clearInterval(S.t);S.hearts--;
+      h.textContent="❤️".repeat(S.hearts)+"🖤".repeat(3-S.hearts);
+      p.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      if(S.hearts<=0)return fail();
+      fb.textContent="⏰ Time’s up! You lost a heart.";
+      const rt=document.createElement("button");rt.className="primary";rt.textContent="Try again ↻";rt.onclick=()=>ask();p.append(rt);
+    }
+  },100);
+}
+function fail(){clearInterval(S.t);
+  const p=$("play");p.textContent="";
+  const h=document.createElement("h2");h.textContent="💔 Out of hearts";
+  const t=document.createElement("p");t.className="muted";t.textContent="Review the concepts and try this world again.";
+  const r=document.createElement("button");r.className="primary";r.textContent="Retry world";r.onclick=()=>start(S.w);
+  const m=document.createElement("button");m.textContent="Back to map";m.onclick=()=>{show("v1")};
+  const row=document.createElement("div");row.className="row";row.append(r,m);p.append(h,t,row);
+}
+function typing(){
+  const tl=T[S.w].c.split('\n').filter(l=>l.trim()),want=tl.map(l=>l.trim());
+  const p=$('play');p.textContent='';
+  const top=el('div','top'),a=el('b','mono','⌨️ Final challenge · '+W[S.w].n),clock=el('span','badge','⏱ 0s');a.style.color=COL[S.w];top.append(a,clock);
+  const info=el('p','muted','Type the whole program yourself. Pasting is off, indentation is optional, and Tab adds two spaces. Hide the code for a +20 XP memory bonus!');
+  const pre=el('pre','guide'),ta=document.createElement('textarea'),stat=el('p','muted');
+  ta.rows=Math.min(tl.length+1,12);ta.spellcheck=false;ta.autocapitalize='none';ta.autocomplete='off';ta.setAttribute('autocorrect','off');ta.placeholder='Start typing here...';
+  let t0=0,done=false,hidden=false;
+  const draw=()=>{
+    const ul=ta.value.split('\n').map(l=>l.trim()).filter((l,k,r)=>l||k===r.length-1);
+    pre.textContent='';let good=0;
+    tl.forEach((l,k)=>{
+      const u=ul[k],w=want[k];let c='todo';
+      if(u!==undefined){if(k<ul.length-1)c=u===w?'ok':'bad';else c=u===w?'ok':w.startsWith(u)?'cur':'bad'}
+      if(c==='ok')good++;
+      pre.append(el('span',c,l));
+    });
+    stat.textContent='Lines correct: '+good+'/'+tl.length;
+    return good===tl.length&&ul.filter(Boolean).length===tl.length;
+  };
+  const hb=el('button',null,'🙈 Hide code (+20 XP)'),rb=el('button',null,'↺ Reset'),sb=el('button',null,'Skip (no bonus)'),row=el('div','row');row.append(hb,rb,sb);
+  hb.onclick=()=>{hidden=!hidden;pre.classList.toggle('blur',hidden);hb.textContent=hidden?'👀 Show code':'🙈 Hide code (+20 XP)'};
+  rb.onclick=()=>{if(!done){ta.value='';draw()}};
+  sb.onclick=()=>{clearInterval(S.t);finish()};
+  ta.onpaste=e=>{e.preventDefault();stat.textContent='Pasting is turned off. Type it yourself! ✋'};
+  ta.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}};
+  ta.oninput=()=>{
+    if(!t0){t0=Date.now();S.t=setInterval(()=>{clock.textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+'s'},500)}
+    if(draw()&&!done){
+      done=true;clearInterval(S.t);ta.disabled=true;
+      const secs=Math.floor((Date.now()-t0)/1000),b=20+(hidden?20:0)+(secs<90?10:0);S.bonus+=b;
+      stat.textContent='🎉 Perfect! Typed in '+secs+'s. Typing bonus +'+b+' XP'+(hidden?' (memory mode!)':'')+(secs<90?' (fast!)':'');
+      const f=el('button','primary','Finish world →');f.onclick=()=>finish();row.append(f);hb.disabled=rb.disabled=sb.disabled=true;confetti();
+    }
+  };
+  p.append(top,info,row,pre,ta,stat);draw();
+}
+async function finish(){clearInterval(S.t);
+  const first=!prof.cleared.includes(S.w);let gain=0;
+  if(first){gain=3*10+30+S.bonus;prof.xp=(prof.xp||0)+gain;prof.cleared=[...prof.cleared,S.w]}
+  const p=$("play");p.textContent="";
+  const h=document.createElement("h2");h.textContent="🎉 World cleared!";confetti();
+  const t=document.createElement("p");t.textContent=first?"+"+gain+" XP earned (30 clear bonus"+(S.bonus?" + "+S.bonus+" speed and typing bonus":"")+").":"Nice practice run. XP is only awarded the first time.";
+  const m=document.createElement("button");m.className="primary";m.textContent="Back to map";m.onclick=()=>{head();map();show("v1")};
+  p.append(h,t,m);head();
+  if(first){try{await db.doc("players/"+me).set(prof)}catch(e){t.textContent+=" (Could not save progress: "+(e.message||e.code)+")"}}
+}
+const T=[
+{p:'Every C++ program starts running at main(). #include <iostream> gives you cout, which prints to the screen. The << operator sends values to cout, and endl starts a new line. Each statement ends with a semicolon.',c:`#include <iostream>
+using namespace std;
+
+int main() {
+  cout << "Hello, World!" << endl;
+  return 0;
+}`,o:'Hello, World!',t:'return 0 tells the operating system that everything went fine.'},
+{p:'A variable is a named box in memory with a type. Common types: int (whole numbers), double (decimals), char (one character), bool (true or false) and string (text). Dividing two ints drops the decimal part.',c:`int age = 15;
+double pi = 3.14;
+char grade = 'A';
+bool passed = true;
+string name = "Asha";
+
+cout << 7 / 2 << endl;
+cout << 7 / 2.0 << endl;`,o:'3\n3.5',t:'Make one side a double (7 / 2.0) when you want the decimal result.'},
+{p:'Loops repeat code. Use for when you know how many times, and while to repeat as long as a condition is true. break leaves the loop, and continue skips to the next round.',c:`for (int i = 0; i < 3; i++) {
+  cout << i << " ";
+}
+
+int n = 3;
+while (n > 0) {
+  cout << n << " ";
+  n--;
+}`,o:'0 1 2 3 2 1',t:'i++ means add 1 to i. The condition i < 3 stops the loop before 3.'},
+{p:'A function packages code you can reuse. It has a return type, a name, parameters and a body. void means nothing is returned. Parameters are copies by default, so add & to pass a reference that lets the function change the original.',c:`int add(int a, int b) {
+  return a + b;
+}
+
+void addOne(int& x) {
+  x++;
+}
+
+int main() {
+  int n = add(2, 3);
+  addOne(n);
+  cout << n;
+}`,o:'6',t:'Without the & the function would change only its own copy, and n would stay 5.'},
+{p:'An array holds several values of the same type, and indexes start at 0. A std::vector is a resizable array and is the better choice in everyday code.',c:`int a[3] = {10, 20, 30};
+cout << a[1] << endl;
+
+vector<int> v = {1, 2};
+v.push_back(3);
+cout << v.size();`,o:'20\n3',t:'Add #include <vector>. Reading past the end of an array is undefined behavior.'},
+{p:'A pointer stores a memory address. & gets the address of a variable, and * reads or writes the value stored at an address. Memory you create with new must be released with delete.',c:`int x = 5;
+int* p = &x;
+cout << *p << endl;
+
+*p = 9;
+cout << x << endl;
+
+int* q = new int(7);
+delete q;`,o:'5\n9',t:'Never use a pointer after you have deleted what it points to.'},
+{p:'A class bundles data and functions into your own type. Members are private by default, so mark public what outsiders may use. A constructor has the same name as the class, no return type, and sets up the object.',c:`class Dog {
+ public:
+  Dog(string n) { name = n; }
+  void bark() {
+    cout << name << " says woof!";
+  }
+ private:
+  string name;
+};
+
+int main() {
+  Dog d("Rex");
+  d.bark();
+}`,o:'Rex says woof!',t:'A struct is the same as a class, except its members are public by default.'}];
+let L=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const inp=(v,ph,ty)=>{const e=document.createElement('input');if(ty)e.type=ty;e.value=v;e.placeholder=ph;e.style.cssText='width:auto;max-width:130px;margin:0 6px 6px 0';return e};
+const sel=a=>{const s=document.createElement('select');a.forEach(x=>s.append(new Option(x,x)));s.style.cssText='margin:0 6px 6px 0;padding:10px;border-radius:8px;background:var(--code);color:var(--text);border:1px solid var(--border);font:inherit';return s};
+const DEMO=[
+d=>{const x=inp('Hello, Chennai!','text');x.style.maxWidth='260px';const c=el('pre'),o=el('pre','out');const u=()=>{const s=x.value.split('"').join('');c.textContent='cout << "'+s+'" << endl;';o.textContent='\u25b6 '+s};x.oninput=u;u();d.append(el('p','muted','Type your own message and see the code and output change:'),x,c,o)},
+d=>{const a=inp('7','a','number'),b=inp('2','b','number');const o=el('pre','out');const u=()=>{const x=Math.trunc(+a.value),y=Math.trunc(+b.value);o.textContent=y?'int:    '+x+' / '+y+' = '+Math.trunc(x/y)+'\ndouble: '+x+' / '+y+'.0 = '+(x/y).toFixed(2):'Dividing by zero is undefined!'};a.oninput=b.oninput=u;u();d.append(el('p','muted','Change the numbers and compare int and double division:'),a,b,o)},
+d=>{const r=inp('3','n','range');r.min=1;r.max=10;r.value=3;const s=sel(['<','<=']);const c=el('pre'),o=el('pre','out');const u=()=>{const n=+r.value,a=[];for(let i=0;s.value==='<'?i<n:i<=n;i++)a.push(i);c.textContent='for (int i = 0; i '+s.value+' '+n+'; i++) cout << i << " ";';o.textContent='\u25b6 '+a.join(' ')};r.oninput=s.oninput=u;u();d.append(el('p','muted','Slide n and switch < to <= to see the classic off-by-one bug:'),r,s,c,o)},
+d=>{const a=inp('2','a','number'),b=inp('3','b','number');const s=sel(['int& x','int x']);const o=el('pre','out');const u=()=>{const n=Math.trunc(+a.value)+Math.trunc(+b.value);o.textContent='\u25b6 add('+a.value+', '+b.value+') = '+n+'\nvoid addOne('+s.value+') { x++; }\nn after addOne(n): '+(s.value==='int& x'?n+1:n)};a.oninput=b.oninput=s.oninput=u;u();d.append(el('p','muted','Try add(), then see how the parameter type changes n:'),a,b,s,o)},
+d=>{const v=[10,20,30];const x=inp('40','value','number');const box=el('div','vec'),info=el('div','muted');const draw=()=>{box.textContent='';v.forEach((n,i)=>{const c=el('div','cell');c.append(el('b',null,n),el('small',null,'['+i+']'));box.append(c)});info.textContent='v.size() = '+v.length+(v.length?'   v[0] = '+v[0]:'   (empty)')};const add=el('button',null,'v.push_back()'),pop=el('button',null,'v.pop_back()');add.style.margin=pop.style.margin='0 6px 6px 0';add.onclick=()=>{if(v.length<10&&x.value!=='')v.push(Math.trunc(+x.value));draw()};pop.onclick=()=>{v.pop();draw()};draw();d.append(el('p','muted','Build a vector. Indexes start at 0:'),x,add,pop,box,info)},
+d=>{let x=5;const o=el('pre','out');const draw=()=>{o.textContent='int x = '+x+';     // lives at address 0x1000\nint* p = &x;   // p holds 0x1000\n*p -> '+x+'\nx  -> '+x};d.append(el('p','muted','Change x through the pointer and watch both names change:'));[['*p = *p + 1',()=>x++],['*p = 42',()=>x=42],['x = 0',()=>x=0]].forEach(([t,f])=>{const b=el('button',null,t);b.style.margin='0 6px 6px 0';b.onclick=()=>{f();draw()};d.append(b)});draw();d.append(o)},
+d=>{const x=inp('Rex','name');const s=sel(['d.bark();','cout << d.name;']);const o=el('pre','out');const u=()=>{const n=x.value.replace(/[^\w ]/g,'')||'Rex';o.textContent='Dog d("'+n+'");\n'+s.value+'\n\u25b6 '+(s.value==='d.bark();'?n+' says woof!':'error: name is private within this context')};x.oninput=s.oninput=u;u();d.append(el('p','muted','Create a Dog, then call a public method or touch a private member:'),x,s,o)}];
+function lesson(i){
+  L=i;const box=$('v3');box.textContent='';
+  const chips=document.createElement('div');chips.className='row';
+  W.forEach((w,k)=>{const b=document.createElement('button');b.className='chip'+(k===i?' on':'');b.style.setProperty('--c',COL[k]);b.textContent=w.e+' '+w.n;b.onclick=()=>lesson(k);chips.append(b)});
+  const c=document.createElement('div');c.className='card';c.style.borderColor=COL[i];
+  const h=document.createElement('h2');h.style.marginTop='0';h.style.color=COL[i];h.textContent=W[i].e+' Lesson '+(i+1)+': '+W[i].n;
+  const t=T[i],p=document.createElement('p');p.textContent=t.p;
+  const pre=document.createElement('pre');pre.textContent=t.c;
+  const o=document.createElement('pre');o.className='out';o.textContent='▶ Output\n(press Run to execute)';
+  const tip=document.createElement('div');tip.className='tip';tip.textContent='💡 '+t.t;
+  const open=i===0||prof.cleared.includes(i-1);
+  const go=document.createElement('button');go.className='primary';go.style.marginTop='14px';
+  go.textContent=open?'Play this world →':'🔒 Clear world '+i+' to unlock';go.disabled=!open;go.onclick=()=>start(i);
+  const run=el('button',null,'▶ Run code');run.style.margin='0 0 8px';run.onclick=()=>{run.disabled=true;let k=0;const s=t.o;const id=setInterval(()=>{o.textContent='▶ Output\n'+s.slice(0,++k);if(k>=s.length){clearInterval(id);run.disabled=false}},45)};
+  const demo=el('div','demo');demo.append(el('b',null,'🧪 Try it yourself'));DEMO[i](demo);
+  c.append(h,p,pre,run,o,tip,demo,go);box.append(chips,c);
+}
+$("login").onclick=()=>auth("login");$("reg").onclick=()=>auth("reg");
+$("p").addEventListener("keydown",e=>{if(e.key==="Enter")auth("login")});
+$("out").onclick=()=>{if(S)clearInterval(S.t);if(unsub)unsub();unsub=null;me=prof=S=null;$("app").classList.add("hidden");$("auth").classList.remove("hidden");show("v1")};
+$("t1").onclick=()=>show("v1");$("t2").onclick=()=>show("v2");$("t3").onclick=()=>{lesson(L);show("v3")};
+</script>
+</body>
+</html>
